@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Diagnóstico de Incendios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .project-info {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 3px solid #e9ecef;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-field label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .info-field input {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .info-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            background: #343a40;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            background: transparent;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: #667eea;
+        }
+
+        .tab:hover:not(.active) {
+            background: #495057;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .equipment-counter {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .counter-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .counter-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .counter-item input {
+            width: 80px;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .devices-section {
+            margin-top: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #343a40;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #00b894;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .devices-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .devices-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .devices-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .devices-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-select {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 14px;
+            min-width: 120px;
+        }
+
+        .status-bueno { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .status-malo { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .status-no-instalado { background: #e2e3e5; color: #383d41; border-color: #d6d8db; }
+        .status-pendiente { background: #fff3cd; color: #856404; border-color: #ffeaa7; }
+
+        .device-input {
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .export-section {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 3px solid #e9ecef;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 5px solid;
+        }
+
+        .card-bueno { border-left-color: #00b894; }
+        .card-malo { border-left-color: #e74c3c; }
+        .card-no-instalado { border-left-color: #6c757d; }
+        .card-pendiente { border-left-color: #f39c12; }
+
+        .card-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .card-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: none;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .close:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .form-field input,
+        .form-field select {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 SISTEMA DE DIAGNÓSTICO DE INCENDIOS</h1>
+            <p>Checklist Interactivo para Proyectos de Seguridad</p>
+        </div>
+
+        <div class="project-info">
+            <div class="info-grid">
+                <div class="info-field">
+                    <label>Cliente:</label>
+                    <input type="text" id="cliente" placeholder="Nombre del cliente">
+                </div>
+                <div class="info-field">
+                    <label>Torre:</label>
+                    <input type="text" id="torre" placeholder="Número de torre">
+                </div>
+                <div class="info-field">
+                    <label>Piso:</label>
+                    <input type="text" id="piso" placeholder="Número de piso">
+                </div>
+                <div class="info-field">
+                    <label>Oficina:</label>
+                    <input type="text" id="oficina" placeholder="Número de oficina">
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('direccionable')">DIRECCIONABLE</button>
+            <button class="tab" onclick="showTab('hibrido')">HÍBRIDO</button>
+            <button class="tab" onclick="showTab('audiovisual')">AUDIO-VISUAL</button>
+            <button class="tab" onclick="showTab('monitores')">MONITORES</button>
+        </div>
+
+        <!-- Tab Direccionable -->
+        <div id="direccionable" class="tab-content active">
+            <div class="equipment-counter">
+                <h3 style="margin-bottom: 20px; text-align: center;">📊 CONTADOR DE EQUIPOS</h3>
+                <div class="counter-grid">
+                    <div class="counter-item">
+                        <label>Detectores de Humo</label>
+                        <input type="number" id="detectores-humo" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Detectores de Calor</label>
+                        <input type="number" id="detectores-calor" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Manuales</label>
+                        <input type="number" id="manuales" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Sirenas</label>
+                        <input type="number" id="sirenas" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Bocinas</label>
+                        <input type="number" id="bocinas" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Módulo Relay</label>
+                        <input type="number" id="modulo-relay" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Módulo de Sirena</label>
+                        <input type="number" id="modulo-sirena" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Módulo Monitor</label>
+                        <input type="number" id="modulo-monitor" value="0" min="0" readonly>
+                    </div>
+                    <div class="counter-item">
+                        <label>Módulo de Zona</label>
+                        <input type="number" id="modulo-zona" value="0" min="0" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <div class="devices-section">
+                <div class="section-header">
+                    <h3 class="section-title">🔍 DIAGNÓSTICO DE ZONIFICACIÓN</h3>
+                    <div class="controls">
+                        <input type="text" class="search-input" id="search-direccionable" placeholder="🔍 Buscar dispositivo..." onkeyup="filterTable('direccionable')">
+                        <button class="btn btn-primary" onclick="addDevice('direccionable')">➕ Agregar Dispositivo</button>
+                    </div>
+                </div>
+
+                <table class="devices-table">
+                    <thead>
+                        <tr>
+                            <th>DISPOSITIVO</th>
+                            <th>PUNTO</th>
+                            <th>SITIO</th>
+                            <th>ESTATUS</th>
+                            <th>NOTA</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-direccionable">
+                        <!-- Los dispositivos se agregarán dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-cards" id="summary-direccionable">
+                <!-- Las tarjetas de resumen se generarán dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Tab Híbrido -->
+        <div id="hibrido" class="tab-content">
+            <div class="devices-section">
+                <div class="section-header">
+                    <h3 class="section-title">🔧 DIAGNÓSTICO SISTEMA HÍBRIDO</h3>
+                    <div class="controls">
+                        <input type="text" class="search-input" id="search-hibrido" placeholder="🔍 Buscar..." onkeyup="filterTable('hibrido')">
+                        <button class="btn btn-primary" onclick="addDevice('hibrido')">➕ Agregar Dispositivo</button>
+                    </div>
+                </div>
+
+                <table class="devices-table">
+                    <thead>
+                        <tr>
+                            <th>TIPO DE MÓDULO/DETECTOR</th>
+                            <th>DIRECCIÓN</th>
+                            <th>NIVEL</th>
+                            <th>ESTATUS</th>
+                            <th>DETECTORES HUMO</th>
+                            <th>DETECTORES CALOR</th>
+                            <th>MANUALES</th>
+                            <th>NOTAS</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-hibrido">
+                        <!-- Los dispositivos se agregarán dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-cards" id="summary-hibrido">
+                <!-- Las tarjetas de resumen se generarán dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Tab Audio-Visual -->
+        <div id="audiovisual" class="tab-content">
+            <div class="devices-section">
+                <div class="section-header">
+                    <h3 class="section-title">🔊 DIAGNÓSTICO SISTEMA AUDIOVISUAL</h3>
+                    <div class="controls">
+                        <input type="text" class="search-input" id="search-audiovisual" placeholder="🔍 Buscar..." onkeyup="filterTable('audiovisual')">
+                        <button class="btn btn-primary" onclick="addDevice('audiovisual')">➕ Agregar Módulo</button>
+                    </div>
+                </div>
+
+                <table class="devices-table">
+                    <thead>
+                        <tr>
+                            <th>MÓDULO</th>
+                            <th>PUNTO</th>
+                            <th>UBICACIÓN DEL MÓDULO</th>
+                            <th>ESTATUS</th>
+                            <th>PISOS</th>
+                            <th>SIRENAS</th>
+                            <th>BOCINAS</th>
+                            <th>NOTAS</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-audiovisual">
+                        <!-- Los dispositivos se agregarán dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-cards" id="summary-audiovisual">
+                <!-- Las tarjetas de resumen se generarán dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Tab Monitores -->
+        <div id="monitores" class="tab-content">
+            <div class="devices-section">
+                <div class="section-header">
+                    <h3 class="section-title">📟 DIAGNÓSTICO MÓDULOS MONITORES</h3>
+                    <div class="controls">
+                        <input type="text" class="search-input" id="search-monitores" placeholder="🔍 Buscar..." onkeyup="filterTable('monitores')">
+                        <button class="btn btn-primary" onclick="addDevice('monitores')">➕ Agregar Monitor</button>
+                    </div>
+                </div>
+
+                <table class="devices-table">
+                    <thead>
+                        <tr>
+                            <th>MÓDULO</th>
+                            <th>PUNTO</th>
+                            <th>CONEXIÓN</th>
+                            <th>UBICACIÓN DEL MÓDULO</th>
+                            <th>ESTATUS</th>
+                            <th>NOTAS</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devices-monitores">
+                        <!-- Los dispositivos se agregarán dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-cards" id="summary-monitores">
+                <!-- Las tarjetas de resumen se generarán dinámicamente -->
+            </div>
+        </div>
+
+        <div class="export-section">
+            <h3 style="margin-bottom: 20px;">📋 EXPORTAR REPORTE</h3>
+            <div class="controls">
+                <button class="btn btn-success" onclick="exportToHTML()">📄 Exportar HTML</button>
+                <button class="btn btn-primary" onclick="printReport()">🖨️ Imprimir Reporte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modales para cada tipo de dispositivo -->
+    <!-- Modal Direccionable -->
+    <div id="modalDireccionable" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 Agregar Dispositivo Direccionable</h2>
+                <button class="close" onclick="closeModal('modalDireccionable')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Dispositivo:</label>
+                        <select id="form-dispositivo">
+                            <option value="">Seleccionar dispositivo</option>
+                            <option value="Photo/heat Det">Photo/heat Det</option>
+                            <option value="Photo Detector">Photo Detector</option>
+                            <option value="Termal Det">Termal Det</option>
+                            <option value="Addr Manual Station">Addr Manual Station</option>
+                            <option value="sk-photo">sk-photo</option>
+                            <option value="sk-heat">sk-heat</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Punto inicial:</label>
+                        <input type="number" id="form-punto" placeholder="Ej: 1" min="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Cantidad:</label>
+                        <input type="number" id="form-cantidad" placeholder="Ej: 1" min="1" value="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Sitio:</label>
+                        <input type="text" id="form-sitio" placeholder="Ubicación del dispositivo">
+                    </div>
+                    <div class="form-field">
+                        <label>Estatus:</label>
+                        <select id="form-estatus">
+                            <option value="pendiente">⏳ Pendiente</option>
+                            <option value="bueno">✅ Bueno</option>
+                            <option value="malo">❌ Malo</option>
+                            <option value="no-instalado">⚪ No Instalado</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label>Nota:</label>
+                        <input type="text" id="form-nota" placeholder="Observaciones adicionales">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalDireccionable')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveDevice('direccionable')">Guardar Dispositivo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Híbrido -->
+    <div id="modalHibrido" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔧 Agregar Dispositivo Híbrido</h2>
+                <button class="close" onclick="closeModal('modalHibrido')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Tipo de Módulo o Detector:</label>
+                        <select id="form-tipoModulo">
+                            <option value="">Seleccionar tipo</option>
+                            <option value="6SF">6SF</option>
+                            <option value="4SF">4SF</option>
+                            <option value="2F">2F</option>
+                            <option value="SDM">SDM</option>
+                            <option value="ANM">ANM</option>
+                            <option value="ARM">ARM</option>
+                            <option value="AIM">AIM</option>
+                            <option value="SK-ZONE">SK-ZONE</option>
+                            <option value="SK-RELE">SK-RELE</option>
+                            <option value="SK-CONTROL">SK-CONTROL</option>
+                            <option value="SK-MONITOR">SK-MONITOR</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Dirección:</label>
+                        <input type="text" id="form-direccion" placeholder="Dirección del módulo">
+                    </div>
+                    <div class="form-field">
+                        <label>Nivel:</label>
+                        <input type="text" id="form-nivel" placeholder="Nivel/Piso">
+                    </div>
+                    <div class="form-field">
+                        <label>Estatus:</label>
+                        <select id="form-estatus-hibrido">
+                            <option value="pendiente">⏳ Pendiente</option>
+                            <option value="bueno">✅ Bueno</option>
+                            <option value="malo">❌ Malo</option>
+                            <option value="no-instalado">⚪ No Instalado</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Detectores Humo:</label>
+                        <input type="number" id="form-detectoresHumo" value="0" min="0">
+                    </div>
+                    <div class="form-field">
+                        <label>Detectores Calor:</label>
+                        <input type="number" id="form-detectoresCalor" value="0" min="0">
+                    </div>
+                    <div class="form-field">
+                        <label>Manuales:</label>
+                        <input type="number" id="form-manualesHibrido" value="0" min="0">
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label>Notas:</label>
+                        <input type="text" id="form-notas-hibrido" placeholder="Observaciones">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalHibrido')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveDevice('hibrido')">Guardar Dispositivo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Audio-Visual -->
+    <div id="modalAudiovisual" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔊 Agregar Módulo Audiovisual</h2>
+                <button class="close" onclick="closeModal('modalAudiovisual')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Módulo:</label>
+                        <select id="form-modulo-av">
+                            <option value="">Seleccionar módulo</option>
+                            <option value="Signal AOM NS">Signal AOM NS</option>
+                            <option value="Form C AOM NS">Form C AOM NS</option>
+                            <option value="ARM">ARM</option>
+                            <option value="ANM">ANM</option>
+                            <option value="SK-CONTROL">SK-CONTROL</option>
+                            <option value="SK-RELE">SK-RELE</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Punto inicial:</label>
+                        <input type="number" id="form-punto-av" placeholder="Ej: 1" min="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Cantidad:</label>
+                        <input type="number" id="form-cantidad-av" placeholder="Ej: 1" min="1" value="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Ubicación del Módulo:</label>
+                        <input type="text" id="form-ubicacion-av" placeholder="Ubicación física">
+                    </div>
+                    <div class="form-field">
+                        <label>Estatus:</label>
+                        <select id="form-estatus-av">
+                            <option value="pendiente">⏳ Pendiente</option>
+                            <option value="bueno">✅ Bueno</option>
+                            <option value="malo">❌ Malo</option>
+                            <option value="no-instalado">⚪ No Instalado</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Pisos:</label>
+                        <input type="text" id="form-pisos-av" placeholder="Pisos cubiertos">
+                    </div>
+                    <div class="form-field">
+                        <label>Sirenas:</label>
+                        <input type="number" id="form-sirenas-av" value="0" min="0">
+                    </div>
+                    <div class="form-field">
+                        <label>Bocinas:</label>
+                        <input type="number" id="form-bocinas-av" value="0" min="0">
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label>Notas:</label>
+                        <input type="text" id="form-notas-av" placeholder="Observaciones">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalAudiovisual')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveDevice('audiovisual')">Guardar Módulo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Monitores -->
+    <div id="modalMonitores" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📟 Agregar Módulo Monitor</h2>
+                <button class="close" onclick="closeModal('modalMonitores')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Módulo:</label>
+                        <select id="form-modulo-mon">
+                            <option value="">Seleccionar módulo</option>
+                            <option value="2IF">2IF</option>
+                            <option value="AIM">AIM</option>
+                            <option value="SK MONITOR">SK MONITOR</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Punto inicial:</label>
+                        <input type="number" id="form-punto-mon" placeholder="Ej: 1" min="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Cantidad:</label>
+                        <input type="number" id="form-cantidad-mon" placeholder="Ej: 1" min="1" value="1">
+                    </div>
+                    <div class="form-field">
+                        <label>Conexión:</label>
+                        <input type="text" id="form-conexion-mon" placeholder="Tipo de conexión">
+                    </div>
+                    <div class="form-field">
+                        <label>Ubicación del Módulo:</label>
+                        <input type="text" id="form-ubicacion-mon" placeholder="Ubicación física">
+                    </div>
+                    <div class="form-field">
+                        <label>Estatus:</label>
+                        <select id="form-estatus-mon">
+                            <option value="pendiente">⏳ Pendiente</option>
+                            <option value="bueno">✅ Bueno</option>
+                            <option value="malo">❌ Malo</option>
+                            <option value="no-instalado">⚪ No Instalado</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="grid-column: 1 / -1;">
+                        <label>Notas:</label>
+                        <input type="text" id="form-notas-mon" placeholder="Observaciones">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalMonitores')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveDevice('monitores')">Guardar Monitor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para cambiar de pestaña
+        function showTab(tabName) {
+            // Ocultar todos los contenidos de pestañas
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Mostrar el contenido de la pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+
+            // Actualizar clases de botones de pestañas
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const selectedTab = Array.from(tabs).find(tab => tab.onclick.toString().includes(`'${tabName}'`));
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            // Actualizar contadores al cambiar pestaña
+            updateGlobalCounters();
+        }
+
+        // Función para abrir modal
+        function addDevice(tabName) {
+            const modalId = 'modal' + tabName.charAt(0).toUpperCase() + tabName.slice(1);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+            } else {
+                alert('Modal no encontrado para ' + tabName);
+            }
+        }
+
+        // Función para cerrar modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Función para generar puntos basados en inicial y cantidad
+        function generatePuntos(start, cantidad) {
+            start = parseInt(start) || 1;
+            cantidad = parseInt(cantidad) || 1;
+            return Array.from({length: cantidad}, (_, i) => (start + i).toString().padStart(3, '0'));
+        }
+
+        // Función para guardar dispositivo
+        function saveDevice(tabName) {
+            const tbodyId = 'devices-' + tabName;
+            const tbody = document.getElementById(tbodyId);
+
+            let puntos = [];
+
+            if (tabName === 'direccionable') {
+                const dispositivo = document.getElementById('form-dispositivo').value;
+                const puntoStart = document.getElementById('form-punto').value;
+                const cantidad = document.getElementById('form-cantidad').value;
+                const sitio = document.getElementById('form-sitio').value;
+                const estatus = document.getElementById('form-estatus').value;
+                const nota = document.getElementById('form-nota').value;
+
+                puntos = generatePuntos(puntoStart, cantidad);
+
+                puntos.forEach(punto => {
+                    const row = createEditableRow(tabName, [dispositivo, punto, sitio, estatus, nota]);
+                    tbody.appendChild(row);
+                });
+            } else if (tabName === 'hibrido') {
+                const tipoModulo = document.getElementById('form-tipoModulo').value;
+                const direccion = document.getElementById('form-direccion').value;
+                const nivel = document.getElementById('form-nivel').value;
+                const estatus = document.getElementById('form-estatus-hibrido').value;
+                const detectoresHumo = document.getElementById('form-detectoresHumo').value;
+                const detectoresCalor = document.getElementById('form-detectoresCalor').value;
+                const manuales = document.getElementById('form-manualesHibrido').value;
+                const notas = document.getElementById('form-notas-hibrido').value;
+
+                const row = createEditableRow(tabName, [tipoModulo, direccion, nivel, estatus, detectoresHumo, detectoresCalor, manuales, notas]);
+                tbody.appendChild(row);
+            } else if (tabName === 'audiovisual') {
+                const modulo = document.getElementById('form-modulo-av').value;
+                const puntoStart = document.getElementById('form-punto-av').value;
+                const cantidad = document.getElementById('form-cantidad-av').value;
+                const ubicacion = document.getElementById('form-ubicacion-av').value;
+                const estatus = document.getElementById('form-estatus-av').value;
+                const pisos = document.getElementById('form-pisos-av').value;
+                const sirenas = document.getElementById('form-sirenas-av').value;
+                const bocinas = document.getElementById('form-bocinas-av').value;
+                const notas = document.getElementById('form-notas-av').value;
+
+                puntos = generatePuntos(puntoStart, cantidad);
+
+                puntos.forEach(punto => {
+                    const row = createEditableRow(tabName, [modulo, punto, ubicacion, estatus, pisos, sirenas, bocinas, notas]);
+                    tbody.appendChild(row);
+                });
+            } else if (tabName === 'monitores') {
+                const modulo = document.getElementById('form-modulo-mon').value;
+                const puntoStart = document.getElementById('form-punto-mon').value;
+                const cantidad = document.getElementById('form-cantidad-mon').value;
+                const conexion = document.getElementById('form-conexion-mon').value;
+                const ubicacion = document.getElementById('form-ubicacion-mon').value;
+                const estatus = document.getElementById('form-estatus-mon').value;
+                const notas = document.getElementById('form-notas-mon').value;
+
+                puntos = generatePuntos(puntoStart, cantidad);
+
+                puntos.forEach(punto => {
+                    const row = createEditableRow(tabName, [modulo, punto, conexion, ubicacion, estatus, notas]);
+                    tbody.appendChild(row);
+                });
+            }
+
+            updateSummary(tabName);
+            updateGlobalCounters();
+            closeModal('modal' + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+
+            // Limpiar formulario
+            const formInputs = document.querySelectorAll(`#modal${tabName.charAt(0).toUpperCase() + tabName.slice(1)} input, #modal${tabName.charAt(0).toUpperCase() + tabName.slice(1)} select`);
+            formInputs.forEach(input => {
+                if (input.type === 'number' && input.id.includes('cantidad')) {
+                    input.value = '1';
+                } else {
+                    input.value = '';
+                }
+            });
+        }
+
+        // Función para crear fila editable
+        function createEditableRow(tabName, values) {
+            const row = document.createElement('tr');
+
+            values.forEach((value, index) => {
+                const td = document.createElement('td');
+                if (tabName === 'direccionable') {
+                    if (index === 0 || index === 1) { // Dispositivo y Punto no editables
+                        td.textContent = value;
+                    } else if (index === 3) { // Estatus
+                        const select = createStatusSelect(value);
+                        td.appendChild(select);
+                    } else { // Sitio, Nota
+                        const input = document.createElement('input');
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    }
+                } else if (tabName === 'hibrido') {
+                    if (index === 0 || index === 1 || index === 2) { // Tipo, Dirección, Nivel no editables
+                        td.textContent = value;
+                    } else if (index === 3) { // Estatus
+                        const select = createStatusSelect(value);
+                        td.appendChild(select);
+                    } else if (index === 4 || index === 5 || index === 6) { // Detectores Humo, Calor, Manuales editables como input numérico
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.min = 0;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    } else { // Notas
+                        const input = document.createElement('input');
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    }
+                } else if (tabName === 'audiovisual') {
+                    if (index === 0 || index === 1 || index === 4) { // Módulo, Punto, Pisos no editables
+                        td.textContent = value;
+                    } else if (index === 3) { // Estatus
+                        const select = createStatusSelect(value);
+                        td.appendChild(select);
+                    } else if (index === 5 || index === 6) { // Sirenas, Bocinas editables como input numérico
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.min = 0;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    } else { // Ubicación, Notas
+                        const input = document.createElement('input');
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    }
+                } else if (tabName === 'monitores') {
+                    if (index === 0 || index === 1 || index === 2) { // Módulo, Punto, Conexión no editables
+                        td.textContent = value;
+                    } else if (index === 4) { // Estatus
+                        const select = createStatusSelect(value);
+                        td.appendChild(select);
+                    } else { // Ubicación, Notas
+                        const input = document.createElement('input');
+                        input.classList.add('device-input');
+                        input.value = value;
+                        input.onchange = () => updateGlobalCounters();
+                        td.appendChild(input);
+                    }
+                }
+                row.appendChild(td);
+            });
+
+            // Columna de acciones
+            const actionTd = document.createElement('td');
+            const deleteBtn = document.createElement('button');
+            deleteBtn.classList.add('btn', 'btn-danger');
+            deleteBtn.textContent = 'Eliminar';
+            deleteBtn.onclick = () => {
+                row.remove();
+                updateSummary(tabName);
+                updateGlobalCounters();
+            };
+            actionTd.appendChild(deleteBtn);
+            row.appendChild(actionTd);
+
+            return row;
+        }
+
+        // Función para crear select de estatus editable
+        function createStatusSelect(initialValue) {
+            const select = document.createElement('select');
+            select.classList.add('status-select');
+            ['pendiente', 'bueno', 'malo', 'no-instalado'].forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt.charAt(0).toUpperCase() + opt.slice(1);
+                if (opt === initialValue) option.selected = true;
+                select.appendChild(option);
+            });
+            select.onchange = function() {
+                this.className = 'status-select status-' + this.value;
+                updateSummary(this.closest('tbody').id.replace('devices-', ''));
+                updateGlobalCounters();
+            };
+            select.className += ' status-' + initialValue;
+            return select;
+        }
+
+        // Función para filtrar tabla
+        function filterTable(tabName) {
+            const searchInput = document.getElementById('search-' + tabName).value.toLowerCase();
+            const rows = document.getElementById('devices-' + tabName).querySelectorAll('tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchInput) ? '' : 'none';
+            });
+        }
+
+        // Función para actualizar resumen por estatus
+        function updateSummary(tabName) {
+            const summaryId = 'summary-' + tabName;
+            const summaryContainer = document.getElementById(summaryId);
+            summaryContainer.innerHTML = '';
+
+            const statuses = ['bueno', 'malo', 'no-instalado', 'pendiente'];
+            const counts = { bueno: 0, malo: 0, 'no-instalado': 0, pendiente: 0 };
+
+            const rows = document.getElementById('devices-' + tabName).querySelectorAll('tr');
+            rows.forEach(row => {
+                const estatusSelect = row.querySelector('.status-select');
+                if (estatusSelect) {
+                    const estatus = estatusSelect.value;
+                    counts[estatus]++;
+                }
+            });
+
+            statuses.forEach(status => {
+                const card = document.createElement('div');
+                card.classList.add('summary-card', `card-${status}`);
+                card.innerHTML = `
+                    <div class="card-number">${counts[status]}</div>
+                    <div class="card-label">${status.charAt(0).toUpperCase() + status.slice(1)}</div>
+                `;
+                summaryContainer.appendChild(card);
+            });
+        }
+
+        // Función para actualizar contadores globales
+        function updateGlobalCounters() {
+            const counters = {
+                'detectores-humo': 0,
+                'detectores-calor': 0,
+                'manuales': 0,
+                'sirenas': 0,
+                'bocinas': 0,
+                'modulo-relay': 0,
+                'modulo-sirena': 0,
+                'modulo-monitor': 0,
+                'modulo-zona': 0
+            };
+
+            // Contar desde direccionable
+            document.getElementById('devices-direccionable').querySelectorAll('tr').forEach(row => {
+                const dispositivo = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                if (['photo/heat det', 'photo detector', 'sk-photo'].includes(dispositivo)) {
+                    counters['detectores-humo']++;
+                }
+                if (['termal det', 'sk-heat'].includes(dispositivo)) {
+                    counters['detectores-calor']++;
+                }
+                if (dispositivo === 'addr manual station') {
+                    counters['manuales']++;
+                }
+            });
+
+            // Contar desde hibrido
+            document.getElementById('devices-hibrido').querySelectorAll('tr').forEach(row => {
+                const humoInput = row.querySelector('td:nth-child(5) input');
+                const calorInput = row.querySelector('td:nth-child(6) input');
+                const manualesInput = row.querySelector('td:nth-child(7) input');
+                counters['detectores-humo'] += parseInt(humoInput ? humoInput.value : row.querySelector('td:nth-child(5)').textContent) || 0;
+                counters['detectores-calor'] += parseInt(calorInput ? calorInput.value : row.querySelector('td:nth-child(6)').textContent) || 0;
+                counters['manuales'] += parseInt(manualesInput ? manualesInput.value : row.querySelector('td:nth-child(7)').textContent) || 0;
+
+                const tipo = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                if (tipo === 'sk-zone') counters['modulo-zona']++;
+            });
+
+            // Contar desde audiovisual
+            document.getElementById('devices-audiovisual').querySelectorAll('tr').forEach(row => {
+                const sirenasInput = row.querySelector('td:nth-child(6) input');
+                const bocinasInput = row.querySelector('td:nth-child(7) input');
+                counters['sirenas'] += parseInt(sirenasInput ? sirenasInput.value : row.querySelector('td:nth-child(6)').textContent) || 0;
+                counters['bocinas'] += parseInt(bocinasInput ? bocinasInput.value : row.querySelector('td:nth-child(7)').textContent) || 0;
+
+                const modulo = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                if (['form c aom ns', 'sk-rele', 'arm'].includes(modulo)) {
+                    counters['modulo-relay']++;
+                }
+                if (['signal aom ns', 'sk-control', 'anm'].includes(modulo)) {
+                    counters['modulo-sirena']++;
+                }
+            });
+
+            // Contar desde monitores
+            document.getElementById('devices-monitores').querySelectorAll('tr').forEach(row => {
+                const modulo = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                if (['sk monitor', 'aim', '2if'].includes(modulo)) {
+                    counters['modulo-monitor']++;
+                }
+            });
+
+            // Actualizar inputs
+            Object.keys(counters).forEach(key => {
+                const input = document.getElementById(key);
+                if (input) input.value = counters[key];
+            });
+        }
+
+        // Función para exportar a HTML
+        function exportToHTML() {
+            const content = document.documentElement.outerHTML;
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'reporte.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Función para imprimir
+        function printReport() {
+            window.print();
+        }
+
+        // Inicialización
+        window.onload = function() {
+            showTab('direccionable');
+            ['direccionable', 'hibrido', 'audiovisual', 'monitores'].forEach(updateSummary);
+            updateGlobalCounters();
+        };
+    </script>
+</body>
+</html>
